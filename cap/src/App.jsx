@@ -1,63 +1,93 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import "./App.css";
 
-const API_URL = "https://api.thedogapi.com/v1/images/search";
+const API_URL = "https://api.thedogapi.com/v1/images/search?limit=1&has_breeds=1";
 
 const TrippinOnDawgs = () => {
-  const [dogImage, setDogImage] = useState(null);
-  const [breed, setBreed] = useState("");
-  const [bannedBreeds, setBannedBreeds] = useState([]);
+  const [currentDog, setCurrentDog] = useState(null);
+  const [bannedAttributes, setBannedAttributes] = useState([]);
   const [seenDogs, setSeenDogs] = useState([]);
 
-  // Fetch a new dog image
-  const fetchDogImage = async () => {
+  const normalizeBreedName = (breedName) => {
+    if (!breedName) return "Unknown Breed";
+    return breedName;
+  };
+
+  // Fetch one random dog result with consistent attributes
+  const fetchDogImage = useCallback(async () => {
     let attempt = 0;
-    while (attempt < 10) { // Prevent infinite loop
+    while (attempt < 25) {
       try {
         const response = await fetch(API_URL);
+        if (!response.ok) throw new Error("Failed API request");
         const data = await response.json();
-        const imageUrl = data.message;
+        const dogResult = data?.[0];
+        const breedData = dogResult?.breeds?.[0];
 
-        // Extract breed from the image URL
-        const breedPath = imageUrl.split("/")[4];
-        const breedName = breedPath.includes("-")
-          ? breedPath.split("-").reverse().join(" ")
-          : breedPath;
+        if (!dogResult?.url || !breedData) {
+          attempt++;
+          continue;
+        }
 
-        // If breed is banned, try fetching again
-        if (!bannedBreeds.includes(breedName)) {
-          setDogImage(imageUrl);
-          setBreed(breedName);
+        const result = {
+          image: dogResult.url,
+          breed: normalizeBreedName(breedData.name),
+          temperament: breedData.temperament || "Unknown Temperament",
+          lifeSpan: breedData.life_span || "Unknown Lifespan",
+        };
 
-          // Add to "Seen" list if not already there
-          if (!seenDogs.some((dog) => dog.breed === breedName)) {
-            setSeenDogs([...seenDogs, { breed: breedName, image: imageUrl }]);
-          }
-          return; // Exit loop if a valid dog is found
+        const attributeValues = [result.breed, result.temperament, result.lifeSpan];
+        const hasBannedValue = attributeValues.some((value) =>
+          bannedAttributes.includes(value)
+        );
+
+        if (!hasBannedValue) {
+          setCurrentDog(result);
+
+          setSeenDogs((prev) =>
+            prev.some((dog) => dog.image === result.image)
+              ? prev
+              : [...prev, { breed: result.breed, image: result.image }]
+          );
+          return;
         }
       } catch (error) {
         console.error("Error fetching the dog image:", error);
       }
       attempt++;
     }
+  }, [bannedAttributes]);
+
+  const addToBanList = (value) => {
+    if (!value || bannedAttributes.includes(value)) return;
+    setBannedAttributes((prev) => [...prev, value]);
   };
 
-  // Ban breed handler
-  const banBreed = () => {
-    if (breed && !bannedBreeds.includes(breed)) {
-      setBannedBreeds([...bannedBreeds, breed]);
-      fetchDogImage(); // Fetch a new image immediately
+  const removeBan = (attributeValue) => {
+    setBannedAttributes((prev) => prev.filter((value) => value !== attributeValue));
+  };
+
+  const toggleBanValue = (value) => {
+    if (!value) return;
+    if (bannedAttributes.includes(value)) {
+      removeBan(value);
+      return;
     }
-  };
-
-  // Remove breed from the ban list
-  const removeBan = (breedToRemove) => {
-    setBannedBreeds(bannedBreeds.filter((b) => b !== breedToRemove));
+    addToBanList(value);
   };
 
   useEffect(() => {
     fetchDogImage();
-  }, []);
+  }, [fetchDogImage]);
+
+  useEffect(() => {
+    if (!currentDog) return;
+    const currentValues = [currentDog.breed, currentDog.temperament, currentDog.lifeSpan];
+    const currentIsBanned = currentValues.some((value) => bannedAttributes.includes(value));
+    if (currentIsBanned) {
+      fetchDogImage();
+    }
+  }, [bannedAttributes, currentDog, fetchDogImage]);
 
   return (
     <div className="container">
@@ -83,14 +113,31 @@ const TrippinOnDawgs = () => {
         <h3>Discover dogs from your wildest dreams!</h3>
         <div className="discover-container">
           <div className="listing-container">
-            {dogImage && (
+            {currentDog && (
               <>
-                <h2>{breed}</h2>
-                <img className="dog-pic" src={dogImage} alt="Random Dog" />
+                <img className="dog-pic" src={currentDog.image} alt={currentDog.breed} />
                 <div className="buttons">
-                  <button onClick={banBreed} className="ban-button">
-                    🚫 Ban {breed}
+                  <button
+                    onClick={() => toggleBanValue(currentDog.breed)}
+                    className="attribute-buttons"
+                  >
+                    Breed: {currentDog.breed}
                   </button>
+                  <button
+                    onClick={() => toggleBanValue(currentDog.temperament)}
+                    className="attribute-buttons"
+                  >
+                    Temperament: {currentDog.temperament}
+                  </button>
+                  <button
+                    onClick={() => toggleBanValue(currentDog.lifeSpan)}
+                    className="attribute-buttons"
+                  >
+                    Life Span: {currentDog.lifeSpan}
+                  </button>
+                </div>
+                <div className="buttons">
+                  <p>Click any attribute to add/remove it from ban list.</p>
                 </div>
               </>
             )}
@@ -104,11 +151,11 @@ const TrippinOnDawgs = () => {
       {/* Ban List Sidebar */}
       <div className="sideNav">
         <h2>Ban List</h2>
-        <h4>Breeds you have banned:</h4>
-        {bannedBreeds.length === 0 ? (
-          <p>No breeds banned yet</p>
+        <h4>Values you have banned:</h4>
+        {bannedAttributes.length === 0 ? (
+          <p>No values banned yet</p>
         ) : (
-          bannedBreeds.map((banned, index) => (
+          bannedAttributes.map((banned, index) => (
             <button key={index} className="banned-buttons" onClick={() => removeBan(banned)}>
               {banned} ❌
             </button>
