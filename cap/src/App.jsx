@@ -1,12 +1,13 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import "./App.css";
 
-const API_URL = "https://api.thedogapi.com/v1/images/search?limit=1&has_breeds=1";
+const API_URL = "https://api.thedogapi.com/v1/images/search?limit=1";
 
 const TrippinOnDawgs = () => {
   const [currentDog, setCurrentDog] = useState(null);
   const [bannedAttributes, setBannedAttributes] = useState([]);
   const [seenDogs, setSeenDogs] = useState([]);
+  const didInitialFetch = useRef(false);
 
   const normalizeBreedName = (breedName) => {
     if (!breedName) return "Unknown Breed";
@@ -22,7 +23,17 @@ const TrippinOnDawgs = () => {
         if (!response.ok) throw new Error("Failed API request");
         const data = await response.json();
         const dogResult = data?.[0];
-        const breedData = dogResult?.breeds?.[0];
+
+        if (!dogResult?.id) {
+          attempt++;
+          continue;
+        }
+
+        // Image search can omit breed metadata, so fetch full image details by id.
+        const detailsResponse = await fetch(`https://api.thedogapi.com/v1/images/${dogResult.id}`);
+        if (!detailsResponse.ok) throw new Error("Failed details request");
+        const detailsData = await detailsResponse.json();
+        const breedData = detailsData?.breeds?.[0];
 
         if (!dogResult?.url || !breedData) {
           attempt++;
@@ -77,6 +88,8 @@ const TrippinOnDawgs = () => {
   };
 
   useEffect(() => {
+    if (didInitialFetch.current) return;
+    didInitialFetch.current = true;
     fetchDogImage();
   }, [fetchDogImage]);
 
@@ -108,7 +121,7 @@ const TrippinOnDawgs = () => {
 
       {/* Main Content */}
       <div className="whole-page">
-        <h1>Trippin' on Dawgs</h1>
+        <h1>Trippin' on Dawgs!</h1>
         <h2>By: Brianna Chung Z#:23744895</h2>
         <h3>Discover dogs from your wildest dreams!</h3>
         <div className="discover-container">
