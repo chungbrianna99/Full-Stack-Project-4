@@ -45,6 +45,8 @@ The following **additional** features are implemented:
 Here's a walkthrough of implemented user stories:
 
 ![Part 1 Basic 1 Image](Basic1.png)
+![Part 1 Basic 2 Image](Basic2.png)
+![Part 1 Basic 3 Image](Basic3.png)
 <!-- Replace this with whatever GIF tool you used! -->
 GIF created with ...  
 <!-- Recommended tools:
