@@ -1,6 +1,6 @@
 /* General Page Styling */
 body {
-  background: url('dogbreedcollage.jpg') repeat;
+  background: url('/dogbreedcollage.jpg') repeat;
   background-size: cover;
   font-family: 'Poppins', sans-serif;
   color: #fff;
