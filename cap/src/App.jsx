@@ -1,121 +1,122 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import React, { useState, useEffect } from "react";
+import "./App.css";
 
-function App() {
-  const [count, setCount] = useState(0)
+const API_URL = "https://api.thedogapi.com/v1/images/search";
+
+const TrippinOnDawgs = () => {
+  const [dogImage, setDogImage] = useState(null);
+  const [breed, setBreed] = useState("");
+  const [bannedBreeds, setBannedBreeds] = useState([]);
+  const [seenDogs, setSeenDogs] = useState([]);
+
+  // Fetch a new dog image
+  const fetchDogImage = async () => {
+    let attempt = 0;
+    while (attempt < 10) { // Prevent infinite loop
+      try {
+        const response = await fetch(API_URL);
+        const data = await response.json();
+        const imageUrl = data.message;
+
+        // Extract breed from the image URL
+        const breedPath = imageUrl.split("/")[4];
+        const breedName = breedPath.includes("-")
+          ? breedPath.split("-").reverse().join(" ")
+          : breedPath;
+
+        // If breed is banned, try fetching again
+        if (!bannedBreeds.includes(breedName)) {
+          setDogImage(imageUrl);
+          setBreed(breedName);
+
+          // Add to "Seen" list if not already there
+          if (!seenDogs.some((dog) => dog.breed === breedName)) {
+            setSeenDogs([...seenDogs, { breed: breedName, image: imageUrl }]);
+          }
+          return; // Exit loop if a valid dog is found
+        }
+      } catch (error) {
+        console.error("Error fetching the dog image:", error);
+      }
+      attempt++;
+    }
+  };
+
+  // Ban breed handler
+  const banBreed = () => {
+    if (breed && !bannedBreeds.includes(breed)) {
+      setBannedBreeds([...bannedBreeds, breed]);
+      fetchDogImage(); // Fetch a new image immediately
+    }
+  };
+
+  // Remove breed from the ban list
+  const removeBan = (breedToRemove) => {
+    setBannedBreeds(bannedBreeds.filter((b) => b !== breedToRemove));
+  };
+
+  useEffect(() => {
+    fetchDogImage();
+  }, []);
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="container">
+      {/* Seen Dogs Sidebar */}
+      <div className="history-sidebar">
+        <h2>Who Have We Seen So Far?</h2>
+        {seenDogs.length === 0 ? (
+          <p>No dogs seen yet</p>
+        ) : (
+          seenDogs.map((dog, index) => (
+            <div key={index} className="seen-dog">
+              <img className="seen-dog-img" src={dog.image} alt={dog.breed} />
+              <p>{dog.breed}</p>
+            </div>
+          ))
+        )}
+      </div>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      {/* Main Content */}
+      <div className="whole-page">
+        <h1>Trippin' on Dawgs</h1>
+        <h2>By: Brianna Chung Z#:23744895</h2>
+        <h3>Discover dogs from your wildest dreams!</h3>
+        <div className="discover-container">
+          <div className="listing-container">
+            {dogImage && (
+              <>
+                <h2>{breed}</h2>
+                <img className="dog-pic" src={dogImage} alt="Random Dog" />
+                <div className="buttons">
+                  <button onClick={banBreed} className="ban-button">
+                    🚫 Ban {breed}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+          <button onClick={fetchDogImage} className="discover-btn">
+            🔀 Discover!
+          </button>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
-}
+      {/* Ban List Sidebar */}
+      <div className="sideNav">
+        <h2>Ban List</h2>
+        <h4>Breeds you have banned:</h4>
+        {bannedBreeds.length === 0 ? (
+          <p>No breeds banned yet</p>
+        ) : (
+          bannedBreeds.map((banned, index) => (
+            <button key={index} className="banned-buttons" onClick={() => removeBan(banned)}>
+              {banned} ❌
+            </button>
+          ))
+        )}
+      </div>
+    </div>
+  );
+};
 
-export default App
+export default TrippinOnDogs;
