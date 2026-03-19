@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import "./App.css";
 
 const API_URL = "https://api.thedogapi.com/v1/images/search?limit=1";
@@ -7,7 +7,8 @@ const TrippinOnDawgs = () => {
   const [currentDog, setCurrentDog] = useState(null);
   const [bannedAttributes, setBannedAttributes] = useState([]);
   const [seenDogs, setSeenDogs] = useState([]);
-  const didInitialFetch = useRef(false);
+  const [hasStarted, setHasStarted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const normalizeBreedName = (breedName) => {
     if (!breedName) return "Unknown Breed";
@@ -16,6 +17,7 @@ const TrippinOnDawgs = () => {
 
   // Fetch one random dog result with consistent attributes
   const fetchDogImage = useCallback(async () => {
+    setIsLoading(true);
     let attempt = 0;
     while (attempt < 25) {
       try {
@@ -60,6 +62,7 @@ const TrippinOnDawgs = () => {
               ? prev
               : [...prev, { breed: result.breed, image: result.image }]
           );
+          setIsLoading(false);
           return;
         }
       } catch (error) {
@@ -67,7 +70,13 @@ const TrippinOnDawgs = () => {
       }
       attempt++;
     }
+    setIsLoading(false);
   }, [bannedAttributes]);
+
+  const handleDiscoverClick = () => {
+    setHasStarted(true);
+    fetchDogImage();
+  };
 
   const addToBanList = (value) => {
     if (!value || bannedAttributes.includes(value)) return;
@@ -88,12 +97,6 @@ const TrippinOnDawgs = () => {
   };
 
   useEffect(() => {
-    if (didInitialFetch.current) return;
-    didInitialFetch.current = true;
-    fetchDogImage();
-  }, [fetchDogImage]);
-
-  useEffect(() => {
     if (!currentDog) return;
     const currentValues = [currentDog.breed, currentDog.temperament, currentDog.lifeSpan];
     const currentIsBanned = currentValues.some((value) => bannedAttributes.includes(value));
@@ -105,19 +108,21 @@ const TrippinOnDawgs = () => {
   return (
     <div className="container">
       {/* Seen Dogs Sidebar */}
-      <div className="history-sidebar">
-        <h2>Who Have We Seen So Far?</h2>
-        {seenDogs.length === 0 ? (
-          <p>No dogs seen yet</p>
-        ) : (
-          seenDogs.map((dog, index) => (
-            <div key={index} className="seen-dog">
-              <img className="seen-dog-img" src={dog.image} alt={dog.breed} />
-              <p>{dog.breed}</p>
-            </div>
-          ))
-        )}
-      </div>
+      {hasStarted && (
+        <div className="history-sidebar">
+          <h2>Who Have We Seen So Far?</h2>
+          {seenDogs.length === 0 ? (
+            <p>No dogs seen yet</p>
+          ) : (
+            seenDogs.map((dog, index) => (
+              <div key={index} className="seen-dog">
+                <img className="seen-dog-img" src={dog.image} alt={dog.breed} />
+                <p>{dog.breed}</p>
+              </div>
+            ))
+          )}
+        </div>
+      )}
 
       {/* Main Content */}
       <div className="whole-page">
@@ -126,7 +131,11 @@ const TrippinOnDawgs = () => {
         <h3>Discover dogs from your wildest dreams!</h3>
         <div className="discover-container">
           <div className="listing-container">
-            {currentDog && (
+            {!hasStarted && (
+              <p className="cover-note">Click Discover to start your dog journey.</p>
+            )}
+            {isLoading && <p>Loading a new pup...</p>}
+            {hasStarted && !isLoading && currentDog && (
               <>
                 <img className="dog-pic" src={currentDog.image} alt={currentDog.breed} />
                 <div className="buttons">
@@ -155,7 +164,7 @@ const TrippinOnDawgs = () => {
               </>
             )}
           </div>
-          <button onClick={fetchDogImage} className="discover-btn">
+          <button onClick={handleDiscoverClick} className="discover-btn">
             🔀 Discover!
           </button>
         </div>
@@ -164,12 +173,17 @@ const TrippinOnDawgs = () => {
       {/* Ban List Sidebar */}
       <div className="sideNav">
         <h2>Ban List</h2>
-        <h4>Values you have banned:</h4>
+        <h4>Values you have banned (click one to remove):</h4>
         {bannedAttributes.length === 0 ? (
           <p>No values banned yet</p>
         ) : (
           bannedAttributes.map((banned, index) => (
-            <button key={index} className="banned-buttons" onClick={() => removeBan(banned)}>
+            <button
+              key={index}
+              className="banned-buttons"
+              onClick={() => removeBan(banned)}
+              title="Click to remove from ban list"
+            >
               {banned} ❌
             </button>
           ))
