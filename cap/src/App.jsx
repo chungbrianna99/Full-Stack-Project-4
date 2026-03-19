@@ -119,4 +119,4 @@ const TrippinOnDawgs = () => {
   );
 };
 
-export default TrippinOnDogs;
+export default TrippinOnDawgs;
