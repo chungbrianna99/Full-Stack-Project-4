@@ -43,24 +43,29 @@ The following **additional** features are implemented:
 ## Video Walkthrough
 
 Here's a walkthrough of implemented user stories:
-
+**Part 1 Basic 1 Image:**
 ![Part 1 Basic 1 Image](Basic1.png)
+**Part 1 Basic 2 Image:**
 ![Part 1 Basic 2 Image](Basic2.png)
+**Part 1 Basic 3 Image:**
 ![Part 1 Basic 3 Image](Basic3.png)
-<!-- Replace this with whatever GIF tool you used! -->
+**Part 1 Basic 4 Image:**
+![Part 1 Basic 4 Image](Basic%204.png)
+
+**Part 1 Video Walkthrough:**
+![Part 1 Demo](Part1Demo.gif)
+
 GIF created with ...  
-<!-- Recommended tools:
 [Kap](https://getkap.co/) for macOS
-[ScreenToGif](https://www.screentogif.com/) for Windows
-[peek](https://github.com/phw/peek) for Linux. -->
 
 ## Notes
 
 Describe any challenges encountered while building the app.
+I had a challenge making sure I had the correct API URL since the website that I got the API from had many URLs and they also emailed me a URL. I had trouble having my background display while scrolling. When the user would scroll, there was this black area instead of my background. I had to use Cursor to help me fix that issue. The issue was in the css for my App.css which defaulted to that.
 
 ## License
 
-    Copyright [yyyy] [name of copyright owner]
+    Copyright [2026] [Brianna Chung]
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
