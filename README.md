@@ -53,8 +53,22 @@ Here's a walkthrough of implemented user stories:
 **Part 1 Basic 4 Image:**
 ![Part 1 Basic 4 Image](Basic%204.png)
 
+**Part 2 Stretch Image:**
+![Part 2 Stretch 1 Image](Stretch1.png)
+**Part 2 Stretch 2 Image:**
+![Part 2 Stretch 2 Image](Stretch2.png)
+**Part 2 Stretch 3 Image:**
+![Part 2 Stretch 3 Image](Stretch3.png)
+**Part 2 Stretch 4 Image:**
+![Part 2 Stretch 4 Image](Stretch4.png)
+**Part 2 Stretch 5 Image:**
+![Part 2 Stretch 5 Image](Stretch5.png)
+
 **Part 1 Video Walkthrough:**
 ![Part 1 Demo](Part1Demo.gif)
+
+**Part 2 Video Walkthrough:**
+![Part 2 Demo](Part2Demo.gif)
 
 GIF created with ...  
 [Kap](https://getkap.co/) for macOS
