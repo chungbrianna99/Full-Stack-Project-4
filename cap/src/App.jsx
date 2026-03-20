@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import "./App.css";
 
 const API_URL = "https://api.thedogapi.com/v1/images/search?limit=1";
@@ -9,6 +9,7 @@ const TrippinOnDawgs = () => {
   const [seenDogs, setSeenDogs] = useState([]);
   const [hasStarted, setHasStarted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const skipBanEnforcementOnceRef = useRef(false);
 
   const normalizeBreedName = (breedName) => {
     if (!breedName) return "Unknown Breed";
@@ -101,11 +102,30 @@ const TrippinOnDawgs = () => {
     addToBanList(value);
   };
 
+  const viewDogFromHistory = (dog) => {
+    if (!dog) return;
+
+    // Allow manually viewing a saved history item even if it matches the ban list.
+    // We skip the next ban-enforcement run so the UI doesn't immediately refetch.
+    skipBanEnforcementOnceRef.current = true;
+    setHasStarted(true);
+    setCurrentDog({
+      image: dog.image,
+      breed: dog.breed,
+      temperament: dog.temperament,
+      lifeSpan: dog.lifeSpan,
+    });
+  };
+
   useEffect(() => {
     if (!currentDog) return;
     const currentValues = [currentDog.breed, currentDog.temperament, currentDog.lifeSpan];
     const currentIsBanned = currentValues.some((value) => bannedAttributes.includes(value));
     if (currentIsBanned) {
+      if (skipBanEnforcementOnceRef.current) {
+        skipBanEnforcementOnceRef.current = false;
+        return;
+      }
       fetchDogImage();
     }
   }, [bannedAttributes, currentDog, fetchDogImage]);
@@ -124,8 +144,8 @@ const TrippinOnDawgs = () => {
                 <img className="seen-dog-img" src={dog.image} alt={dog.breed} />
                 <button
                   className="attribute-buttons"
-                  onClick={() => toggleBanValue(dog.breed)}
-                  title="Click to add/remove from ban list"
+                  onClick={() => viewDogFromHistory(dog)}
+                  title="View this dog again"
                   type="button"
                 >
                   Breed: {dog.breed}

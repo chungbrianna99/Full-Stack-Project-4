@@ -2,7 +2,7 @@
 
 Submitted by: **Brianna Chung Z23744895**
 
-This web app: **insert description**
+This web app: **Trippin’ on Dawgs! is a web app that helps users discover random dogs using TheDogAPI. When the user clicks Discover, the app fetches a new dog image and displays consistent attributes each time—Breed, Temperament, and Life Span—from the returned JSON data. Users can click any displayed attribute to instantly add it to a Ban List, preventing future results from showing dogs with banned attribute values. The app also keeps a session history of all dogs shown during the current visit, including their images and attributes, and lets users click values in that history to view a previously seen dog again.**
 
 Time spent: **3** hours spent in total
 
@@ -31,14 +31,15 @@ The following **required** functionality is completed:
 
 The following **optional** features are implemented:
 
-- [ ] Multiple types of attributes are clickable and can be added to the ban list
-- [ ] Users can see a stored history of their previously displayed  results from this session
+- [X] Multiple types of attributes are clickable and can be added to the ban list
+- [X] Users can see a stored history of their previously displayed  results from this session
   - A dedicated section of the application displays all the previous images/attributes seen before
   - Each time the API call button is clicked, the history updates with the newest API result
 
 The following **additional** features are implemented:
 
-* [ ] List anything else that you added to improve the site's functionality!
+* [X] List anything else that you added to improve the site's functionality!
+- [X] Added a function that allows the user to view previous breeds that were viewed from the Session History whenever the user clicks on the breed.
 
 ## Video Walkthrough
 
