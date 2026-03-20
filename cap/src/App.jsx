@@ -57,11 +57,16 @@ const TrippinOnDawgs = () => {
         if (!hasBannedValue) {
           setCurrentDog(result);
 
-          setSeenDogs((prev) =>
-            prev.some((dog) => dog.image === result.image)
-              ? prev
-              : [...prev, { breed: result.breed, image: result.image }]
-          );
+          // Keep a full session history and add newest result each discover click.
+          setSeenDogs((prev) => [
+            {
+              image: result.image,
+              breed: result.breed,
+              temperament: result.temperament,
+              lifeSpan: result.lifeSpan,
+            },
+            ...prev,
+          ]);
           setIsLoading(false);
           return;
         }
@@ -110,14 +115,37 @@ const TrippinOnDawgs = () => {
       {/* Seen Dogs Sidebar */}
       {hasStarted && (
         <div className="history-sidebar">
-          <h2>Who Have We Seen So Far?</h2>
+          <h2>Session History</h2>
           {seenDogs.length === 0 ? (
             <p>No dogs seen yet</p>
           ) : (
             seenDogs.map((dog, index) => (
               <div key={index} className="seen-dog">
                 <img className="seen-dog-img" src={dog.image} alt={dog.breed} />
-                <p>{dog.breed}</p>
+                <button
+                  className="attribute-buttons"
+                  onClick={() => toggleBanValue(dog.breed)}
+                  title="Click to add/remove from ban list"
+                  type="button"
+                >
+                  Breed: {dog.breed}
+                </button>
+                <button
+                  className="attribute-buttons"
+                  onClick={() => toggleBanValue(dog.temperament)}
+                  title="Click to add/remove from ban list"
+                  type="button"
+                >
+                  Temperament: {dog.temperament}
+                </button>
+                <button
+                  className="attribute-buttons"
+                  onClick={() => toggleBanValue(dog.lifeSpan)}
+                  title="Click to add/remove from ban list"
+                  type="button"
+                >
+                  Life Span: {dog.lifeSpan}
+                </button>
               </div>
             ))
           )}

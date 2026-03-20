@@ -87,6 +87,10 @@ h2
   background: #8b6826;
 }
 
+.history-sidebar .attribute-buttons {
+  width: 100%;
+}
+
 /* Discover Button */
 .discover-btn {
   background: #111;
@@ -143,6 +147,12 @@ h2
   flex-direction: column;
   align-items: center;
   margin-bottom: 10px;
+}
+
+.seen-dog-attr {
+  margin: 2px 0;
+  font-size: 0.85rem;
+  color: #fff;
 }
 
 .seen-dog-img {
